@@ -107,9 +107,13 @@ extension WindowShotTests {
             file("Developer/atlas/docs/reporting.md", 3_100, 30),
             file("Pictures/Scans/report-card.jpg", 1_900_000, 90),
         ]
+        // A test run has no app bundle, so load the icon that the app would show.
+        let keepIcon = NSApplication.shared.applicationIconImage
+        defer { NSApp.applicationIconImage = keepIcon }
+        NSApp.applicationIconImage = NSImage(contentsOfFile: (dir as NSString).appendingPathComponent("icon.png"))
         m.onboarded = true; m.hasFDA = true
         m.query = "report"; m.results = files; m.total = 128; m.elapsedMs = 6.4; m.state = .ready(1_842_875); m.selected = 0
-        s.theme = .midnight
+        s.theme = .graphite
         try shot(ThemedRoot { ContentView() }, size: CGSize(width: 960, height: 520), appearance: .darkAqua, to: dir + "/main.png")
 
         s.theme = .graphite
@@ -130,7 +134,28 @@ extension WindowShotTests {
             }
         }
         date = Date()
-        s.theme = .midnight
+        s.theme = .graphite
         try shot(ThemedRoot { UsageView(store: store) }, size: CGSize(width: 700, height: 800), appearance: .darkAqua, to: dir + "/usage.png")
+    }
+}
+
+extension WindowShotTests {
+    /// Click a row, then click the search field: Space must type a space there, not open the preview.
+    func testClickInSearchFieldTakesKeysFromTheList() {
+        let m = AppModel.shared
+        let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 200, height: 100), styleMask: [.titled], backing: .buffered, defer: true)
+        w.isReleasedWhenClosed = false
+        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 200, height: 24))
+        w.contentView?.addSubview(field)
+        let keep = m.listFocused
+        defer { m.listFocused = keep; w.close() }
+
+        m.listFocused = true
+        w.makeFirstResponder(nil)
+        XCTAssertTrue(m.listOwnsKeys(in: w))
+
+        w.makeFirstResponder(field)
+        XCTAssertFalse(m.listOwnsKeys(in: w))
+        XCTAssertFalse(m.listFocused)
     }
 }

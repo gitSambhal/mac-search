@@ -102,7 +102,7 @@ struct MenuBarSearchView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass").foregroundStyle(Color.soft)
+                AppIconView(size: 28)
                 SearchField(
                     text: m.text,
                     focusTick: 0,

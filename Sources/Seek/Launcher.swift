@@ -126,10 +126,31 @@ final class StatusItemController: NSObject {
     static let shared = StatusItemController()
     private var item: NSStatusItem?
 
+    /// The app icon as one color, for the menu bar: the glass with the match cut out of the lens.
+    static func menuBarImage() -> NSImage {
+        let img = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { _ in
+            NSColor.black.set()
+            let handle = NSBezierPath()
+            handle.move(to: NSPoint(x: 11.2, y: 6.8))
+            handle.line(to: NSPoint(x: 15.6, y: 2.4))
+            handle.lineWidth = 2.6
+            handle.lineCapStyle = .round
+            handle.stroke()
+            let lens = NSBezierPath(ovalIn: NSRect(x: 1, y: 4, width: 13, height: 13))
+            lens.append(NSBezierPath(roundedRect: NSRect(x: 3.5, y: 9, width: 8, height: 3), xRadius: 1.5, yRadius: 1.5))
+            lens.windingRule = .evenOdd
+            lens.fill()
+            return true
+        }
+        img.isTemplate = true   // the system colors it for a light or dark menu bar
+        img.accessibilityDescription = AppInfo.fullName
+        return img
+    }
+
     func install() {
         guard item == nil else { return }
         let i = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        i.button?.image = NSImage(systemSymbolName: "magnifyingglass", accessibilityDescription: AppInfo.fullName)
+        i.button?.image = Self.menuBarImage()
         i.button?.toolTip = AppInfo.fullName
         i.button?.target = self
         i.button?.action = #selector(clicked(_:))

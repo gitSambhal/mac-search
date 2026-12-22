@@ -122,6 +122,19 @@ struct SearchField: NSViewRepresentable {
     }
 }
 
+// MARK: - App icon
+
+/// The app's own icon, as the bundle has it. The picture includes a margin around the tile.
+struct AppIconView: View {
+    let size: CGFloat
+    var body: some View {
+        Image(nsImage: NSApp.applicationIconImage)
+            .resizable().interpolation(.high)
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
+    }
+}
+
 // MARK: - Main view
 
 struct ContentView: View {
@@ -133,9 +146,7 @@ struct ContentView: View {
             ThemeBackdrop()
             VStack(spacing: 0) {
                 HStack(spacing: 12) {
-                    Image(systemName: "magnifyingglass")
-                        .font(.system(size: 20, weight: .medium))
-                        .foregroundStyle(Color.soft)
+                    AppIconView(size: 36)
                     SearchField(
                         text: model.query,
                         focusTick: model.focusTick,
@@ -675,8 +686,7 @@ struct OnboardingView: View {
             Rectangle().fill(.regularMaterial)
             VStack(alignment: .leading, spacing: 18) {
                 HStack(spacing: 14) {
-                    Image(systemName: "magnifyingglass.circle.fill")
-                        .font(.system(size: 46)).foregroundStyle(theme.accent)
+                    AppIconView(size: 64)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Welcome to \(AppInfo.fullName)").font(.system(size: 26, weight: .semibold))
                         Text("Choose what \(AppInfo.shortName) indexes. You can change this later in Settings.")

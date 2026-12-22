@@ -310,6 +310,13 @@ final class AppModel {
         window?.makeFirstResponder(nil)
     }
 
+    /// True when the keys belong to the result list. A click in the search field does not tell the
+    /// model, so a text cursor in the window wins over the flag.
+    func listOwnsKeys(in w: NSWindow) -> Bool {
+        if w.firstResponder is NSTextView { listFocused = false }
+        return listFocused
+    }
+
     /// Put the cursor back in the search field, after the existing text.
     func returnToField() {
         listFocused = false

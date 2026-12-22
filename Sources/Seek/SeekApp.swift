@@ -125,7 +125,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let model = AppModel.shared
         guard let w = model.window, NSApp.keyWindow === w else { return ev }
         let m = ev.modifierFlags.intersection(.deviceIndependentFlagsMask)
-        if model.listFocused && m.intersection([.command, .control, .option]).isEmpty {
+        if model.listOwnsKeys(in: w) && m.intersection([.command, .control, .option]).isEmpty {
             switch ev.keyCode {
             case 49: QuickLook.shared.toggle(); return nil               // Space
             case 125: model.move(1); return nil                          // down

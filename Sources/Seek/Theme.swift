@@ -60,7 +60,7 @@ enum AppTheme: String, CaseIterable, Identifiable {
     /// Colour of the selected row, the active chip and the highlights. White text sits on it.
     var accent: Color {
         switch self {
-        case .system: .accentColor
+        case .system: Color(hex: 0x62666F)   // neutral, like the app icon
         case .light: Color(hex: 0x2A67FF)
         case .paper: Color(hex: 0xB45309)
         case .rose: Color(hex: 0xE11D48)
@@ -69,7 +69,7 @@ enum AppTheme: String, CaseIterable, Identifiable {
         case .sky: Color(hex: 0x0369A1)
         case .solarized: Color(hex: 0x217AB8)
         case .midnight: Color(hex: 0x5E61F1)
-        case .graphite: Color(hex: 0x587894)
+        case .graphite: Color(hex: 0x62666F)
         case .aurora: Color(hex: 0x0B8177)
         case .sunset: Color(hex: 0xCA4C0A)
         case .forest: Color(hex: 0x15803D)
@@ -95,7 +95,7 @@ enum AppTheme: String, CaseIterable, Identifiable {
         case .sky: return w(0xF2FAFF, 0xD2EBFF)
         case .solarized: return w(0xFDF6E3, 0xEEE8D5)
         case .midnight: return w(0x0B1026, 0x241B5E)
-        case .graphite: return w(0x1C1C1E, 0x2C3036)
+        case .graphite: return w(0x1C1C1E, 0x2E2F33)
         case .aurora: return w(0x042F2E, 0x3B1275)
         case .sunset: return w(0x3B0A1F, 0x8A3410)
         case .forest: return w(0x052E16, 0x1D5E34)

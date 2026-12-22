@@ -25,8 +25,8 @@ A fast file name search app for macOS, in the style of "Everything" on Windows. 
 
 Needs macOS 14 or later, on Apple silicon or Intel.
 
-1. Download `MacSearch.zip` from the [latest release](https://github.com/gitSambhal/mac-search/releases/latest).
-2. Open the zip file. Move the app to your Applications folder.
+1. Download `MacSearch.dmg` from the [latest release](https://github.com/gitSambhal/mac-search/releases/latest).
+2. Open the DMG file. Drag the app to the Applications folder.
 3. Open the app. macOS blocks it, because Apple did not notarize it.
 4. Go to System Settings > Privacy & Security. Click **Open Anyway**.
 5. Give the app Full Disk Access if you want results from protected folders.
@@ -34,7 +34,7 @@ Needs macOS 14 or later, on Apple silicon or Intel.
 To check the download, compare it with the checksum in the release:
 
 ```bash
-shasum -a 256 ~/Downloads/MacSearch.zip
+shasum -a 256 ~/Downloads/MacSearch.dmg
 ```
 
 ## Build it yourself
@@ -48,7 +48,7 @@ swift test
 scripts/build_app.sh
 ```
 
-`scripts/package.sh` makes the universal zip file for a release.
+`scripts/package.sh` makes the universal DMG file for a release.
 
 macOS removes Full Disk Access when an ad-hoc signed app is rebuilt. To keep it, create a code signing
 certificate with the name `Seek Local Signing` in Keychain Access.
