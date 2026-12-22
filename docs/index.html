@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mac Search: find any file on your Mac as you type</title>
+<meta name="description" content="A free, open source file name search app for macOS. No network code. MIT license.">
+<meta property="og:title" content="Mac Search">
+<meta property="og:description" content="Find any file on your Mac as you type.">
+<meta property="og:image" content="https://gitsambhal.github.io/mac-search/images/main.png">
+<style>
+:root{
+  --paper:#f2f4f8; --raised:#fff; --ink:#101828; --soft:#475069; --faint:#8e96ab; --rule:#d5dae6;
+  --blue:#2d51d6; --marker:#ffe14d; --marker-ink:#101828;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#0e1322; --raised:#171e33; --ink:#e9edf7; --soft:#aab3ca; --faint:#68728d; --rule:#29324c; --blue:#8ea4ff}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--sans)}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+
+/* hero: the headline, the search box and the haystack */
+header{display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-between;align-items:end;padding-top:56px}
+h1{font-size:clamp(34px,5.2vw,62px);line-height:1.04;letter-spacing:-.03em;font-weight:800;margin:0;max-width:11.5em}
+.get{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.button{background:var(--ink);color:var(--paper);padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:600;white-space:nowrap}
+.search{margin-top:36px;border-bottom:3px solid var(--ink);display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
+.search input{flex:1;min-width:220px;border:0;background:none;color:inherit;font-family:var(--sans);font-size:clamp(30px,6vw,68px);font-weight:300;letter-spacing:-.02em;padding:6px 0}
+.search input::placeholder{color:var(--soft)}
+.search output{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums;padding-bottom:6px}
+.wall{height:min(46vh,430px);min-height:300px;overflow:hidden;font:13px/1 var(--mono);padding-top:14px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:7px 16px;
+  -webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.wall span,.wall button{font:inherit;line-height:18px;white-space:nowrap}
+.wall span{color:var(--faint)}
+.wall button{border:0;border-radius:3px;padding:0 4px;background:var(--marker);color:var(--marker-ink);cursor:pointer}
+.wall button[aria-pressed=true]{background:var(--blue);color:var(--paper)}
+.wall b{font-weight:800}
+.wall.idle span{color:var(--soft)}
+.trail{border-top:1px solid var(--rule);min-height:52px;padding:14px 0;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:14px;color:var(--soft)}
+.trail strong{color:var(--ink);font-weight:600}
+
+section{padding-top:96px}
+h2{font-size:clamp(26px,3vw,36px);line-height:1.15;letter-spacing:-.02em;margin:0 0 12px}
+p{margin:0 0 16px;max-width:66ch;color:var(--soft)}
+img{display:block;max-width:100%;height:auto}
+.shot{margin:32px 0 0;border-radius:14px;box-shadow:0 30px 60px -30px rgba(16,24,40,.55)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
+.split .shot{margin:0}
+dl{margin:0}
+dt{font-weight:700;margin-top:20px}
+dd{margin:0;color:var(--soft)}
+
+.tries{list-style:none;margin:24px 0 0;padding:0;border-top:1px solid var(--rule)}
+.tries button{display:grid;grid-template-columns:minmax(150px,220px) 1fr auto;gap:16px;align-items:baseline;width:100%;text-align:left;border:0;border-bottom:1px solid var(--rule);background:none;color:inherit;font:inherit;padding:14px 4px;cursor:pointer}
+.tries button:hover{background:var(--raised)}
+.tries code{font:600 15px var(--mono)}
+.tries span{color:var(--soft)}
+.tries em{font-style:normal;font-size:14px;color:var(--blue);font-weight:600}
+
+.times{display:flex;flex-wrap:wrap;gap:24px 56px;margin-top:24px}
+.times div{font-size:14px;color:var(--soft)}
+.times strong{display:block;font-size:34px;line-height:1.2;color:var(--ink);font-weight:700;letter-spacing:-.02em}
+
+ol{padding-left:22px;max-width:66ch}
+li{margin-bottom:6px}
+pre{background:var(--raised);border-radius:10px;padding:16px 18px;overflow-x:auto;font:14px/1.7 var(--mono)}
+footer{margin-top:96px;border-top:1px solid var(--rule);padding:28px 0 56px;font-size:14px;color:var(--soft)}
+
+@media (max-width:760px){
+  header{padding-top:32px}
+  .split{grid-template-columns:1fr;gap:28px}
+  section{padding-top:64px}
+  .tries button{grid-template-columns:1fr auto}
+  .tries span{grid-column:1/-1;grid-row:2}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Find any file on your Mac as you type</h1>
+    <div class="get">
+      <a class="button" href="https://github.com/gitSambhal/mac-search/releases/latest/download/MacSearch.zip">Download for Mac</a>
+      <a href="https://github.com/gitSambhal/mac-search">Source on GitHub</a>
+    </div>
+  </header>
+
+  <div class="search">
+    <input id="q" type="search" placeholder="Type a file name" aria-label="Search the sample files" autocomplete="off" spellcheck="false">
+    <output id="count" for="q"></output>
+  </div>
+  <div class="wall" id="wall"></div>
+  <div class="trail" id="trail" aria-live="polite"></div>
+
+  <section>
+    <h2>The app does this with all your files</h2>
+    <p>Mac Search is free and open source, for macOS 14 or later. It keeps its own index of every file name and follows changes on the disk.</p>
+    <img class="shot" src="images/main.png" width="1920" height="1040" alt="Main window with results for report, columns for path, size and date, and the folder trail of the selected file">
+  </section>
+
+  <section class="split">
+    <img class="shot" src="images/quick.png" width="1280" height="780" alt="Quick search panel with results and the folder of each file">
+    <div>
+      <h2>Search without opening a window</h2>
+      <dl>
+        <dt>Open it from anywhere</dt><dd>Click the menu bar icon, or press Control, Option and Space.</dd>
+        <dt>See where a file is</dt><dd>A bar shows each folder of the selected file. Click one to open it.</dd>
+        <dt>Look before you open</dt><dd>In the main window, select a file and press Space for Quick Look.</dd>
+        <dt>Make it yours</dt><dd>19 light and dark themes. Show, hide and sort the columns you want.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section>
+    <h2>Search by more than a name</h2>
+    <p>Each example runs on the sample files at the top of this page. The app also has a filter form, if you prefer not to type these.</p>
+    <ul class="tries">
+      <li><button type="button" data-q="report -draft"><code>report -draft</code><span>Names with "report" and without "draft"</span><em>Try it</em></button></li>
+      <li><button type="button" data-q="ext:pdf,png"><code>ext:pdf,png</code><span>Only these file types</span><em>Try it</em></button></li>
+      <li><button type="button" data-q="in:~/Documents"><code>in:~/Documents</code><span>Only inside this folder</span><em>Try it</em></button></li>
+      <li><button type="button" data-q="size:>100mb"><code>size:&gt;100mb</code><span>Large files</span><em>Try it</em></button></li>
+      <li><button type="button" data-q="inv*.pdf"><code>inv*.pdf</code><span>Wildcards for the whole name</span><em>Try it</em></button></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Fast on a large disk</h2>
+    <p>One test on an Apple M1 Pro with 1.84 million items. Your numbers depend on your Mac and your files.</p>
+    <div class="times">
+      <div><strong>6 to 30 ms</strong>most searches</div>
+      <div><strong>28 ms</strong>to load the saved index</div>
+      <div><strong>11.5 s</strong>for the first index</div>
+      <div><strong>0.8 s</strong>for a regular expression over all names</div>
+    </div>
+  </section>
+
+  <section class="split">
+    <div>
+      <h2>Your data stays on your Mac</h2>
+      <p>The app has no network code. Only your user can read the index file.</p>
+      <p>The usage screen shows how much you search. It saves counts only, never your search text or file names.</p>
+    </div>
+    <img class="shot" src="images/usage.png" width="1400" height="1600" loading="lazy" alt="Usage screen with searches per day, time of day and search type">
+  </section>
+
+  <section>
+    <h2>Install</h2>
+    <p>Apple did not notarize this app, so macOS blocks the first start.</p>
+    <ol>
+      <li>Download the zip file and open it.</li>
+      <li>Move the app to your Applications folder, then open it.</li>
+      <li>Go to System Settings, then Privacy &amp; Security. Click <strong>Open Anyway</strong>.</li>
+      <li>Give the app Full Disk Access if you want results from protected folders.</li>
+    </ol>
+    <p>Or build it yourself:</p>
+    <pre>git clone https://github.com/gitSambhal/mac-search.git
+cd mac-search
+scripts/build_app.sh</pre>
+  </section>
+
+  <footer>MIT License. Copyright 2026 Suhail Akhtar.</footer>
+</div>
+
+<script>
+// 900 made-up files. The same list on every visit.
+const words = ["report","invoice","budget","notes","photo","draft","summary","contract","meeting","design","backup","recipe","travel","receipt","resume","roadmap","logo","export","schema","release"];
+const types = ["pdf","docx","xlsx","png","jpg","heic","md","txt","swift","ts","json","zip","mov","key","csv"];
+const folders = ["Documents/Finance","Documents/Finance/Invoices","Documents/Projects/atlas","Documents/Contracts","Downloads","Desktop","Developer/atlas/src","Developer/atlas/docs","Pictures/2024","Pictures/Scans","Movies","Music/Exports"];
+let seed = 7;
+const next = n => { seed = (seed * 48271) % 2147483647; return seed % n; };
+const files = [];
+for (let i = 0; i < 900; i++) {
+  const word = words[next(words.length)], type = types[next(types.length)];
+  const tail = [() => "-" + (2020 + next(7)), () => "-final", () => "-" + words[next(words.length)], () => "_" + (100 + next(900)), () => ""][next(5)]();
+  const big = type === "mov" || type === "zip";
+  files.push({ name: word + tail + "." + type, type, folder: folders[next(folders.length)], mb: big ? 20 + next(900) : next(12) });
+}
+
+const q = document.getElementById("q"), wall = document.getElementById("wall"),
+      count = document.getElementById("count"), trail = document.getElementById("trail");
+
+// A small copy of the app's search syntax.
+function parse(text) {
+  const test = [], marks = [];
+  for (const t of text.toLowerCase().split(/\s+/).filter(Boolean)) {
+    if (t.startsWith("ext:")) { const set = t.slice(4).split(",").filter(Boolean); if (set.length) test.push(f => set.includes(f.type)); }
+    else if (t.startsWith("in:")) { const d = t.slice(3).replace(/^~\//, "").replace(/\/+$/, ""); test.push(f => (f.folder.toLowerCase() + "/").startsWith(d + "/")); }
+    else if (t.startsWith("size:>")) { const n = parseFloat(t.slice(6)) || 0; test.push(f => f.mb > n); }
+    else if (t.startsWith("-") && t.length > 1) { const w = t.slice(1); test.push(f => !f.name.includes(w)); }
+    else if (t.includes("*")) {
+      const re = new RegExp("^" + t.split("*").map(p => p.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*") + "$");
+      test.push(f => re.test(f.name)); marks.push(...t.split("*").filter(Boolean));
+    }
+    else { test.push(f => f.name.includes(t)); marks.push(t); }
+  }
+  return { test, marks };
+}
+
+function label(el, name, marks) {
+  const first = marks.map(m => [name.indexOf(m), m.length]).filter(h => h[0] >= 0).sort((a, b) => a[0] - b[0])[0];
+  if (!first) { el.textContent = name; return; }
+  const b = document.createElement("b");
+  b.textContent = name.slice(first[0], first[0] + first[1]);
+  el.append(name.slice(0, first[0]), b, name.slice(first[0] + first[1]));
+}
+
+function showTrail(file) {
+  trail.replaceChildren();
+  if (!file) { trail.textContent = q.value ? "No sample file matches. Try fewer letters." : "These are made-up files. Type to cut the list down."; return; }
+  ["Home", ...file.folder.split("/"), file.name].forEach((part, i, all) => {
+    if (i) trail.append("›");
+    const el = document.createElement(i === all.length - 1 ? "strong" : "span");
+    el.textContent = part;
+    trail.append(el);
+  });
+}
+
+function draw() {
+  const start = performance.now();
+  const { test, marks } = parse(q.value);
+  const hits = [], rest = [];
+  for (const f of files) (test.length && test.every(t => t(f)) ? hits : rest).push(f);
+  const took = performance.now() - start;
+  const out = document.createDocumentFragment();
+  // Matches first, so that they are always in view. The rest stays behind them, dimmed.
+  hits.slice(0, 160).forEach((f, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.setAttribute("aria-pressed", i === 0);
+    label(b, f.name, marks);
+    b.onclick = () => { wall.querySelector("[aria-pressed=true]")?.setAttribute("aria-pressed", false); b.setAttribute("aria-pressed", true); showTrail(f); };
+    out.append(b);
+  });
+  for (const f of (test.length ? rest.slice(0, 400) : rest)) {
+    const s = document.createElement("span");
+    s.textContent = f.name; s.setAttribute("aria-hidden", "true");
+    out.append(s);
+  }
+  wall.replaceChildren(out);
+  wall.classList.toggle("idle", !test.length);
+  count.textContent = test.length ? `${hits.length} of ${files.length} sample files, ${took.toFixed(1)} ms in your browser` : `${files.length} sample files`;
+  showTrail(hits[0]);
+}
+
+q.addEventListener("input", draw);
+document.querySelectorAll(".tries button").forEach(b => b.onclick = () => {
+  q.value = b.dataset.q;
+  draw();
+  q.focus({ preventScroll: true });
+  q.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+});
+draw();
+</script>
+</body>
+</html>
